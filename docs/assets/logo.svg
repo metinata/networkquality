@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="networkquality">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262c36"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="61" fill="url(#face)" stroke="#3d444d" stroke-width="2"/>
+  <g fill="none" stroke-width="11">
+    <path d="M32.3 91.05A43 43 0 0 1 21.04 63.88" stroke="#f0524a"/>
+    <path d="M21.04 60.12A43 43 0 0 1 32.3 32.95" stroke="#ef7d3c"/>
+    <path d="M34.95 30.3A43 43 0 0 1 62.12 19.04" stroke="#e3a33b"/>
+    <path d="M65.88 19.04A43 43 0 0 1 93.05 30.3" stroke="#cbc23b"/>
+    <path d="M95.7 32.95A43 43 0 0 1 106.96 60.12" stroke="#86c540"/>
+    <path d="M106.96 63.88A43 43 0 0 1 95.7 91.05" stroke="#3fb950"/>
+  </g>
+  <path d="M94.31 79.5L61.7 65.98L59.67 59.5L66.3 58.02z" fill="#f0f6fc"/>
+  <circle cx="64" cy="62" r="7" fill="#f0b072" stroke="#161b22" stroke-width="2.5"/>
+  <g fill="none" stroke="#FFF4E6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51 88l8.5 6.5-8.5 6.5"/>
+    <path d="M65 103h12.5"/>
+  </g>
+</svg>

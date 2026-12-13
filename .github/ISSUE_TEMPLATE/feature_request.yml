@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest an idea, or instructions for a router or provider.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Instructions for a router or provider that the guide does not cover yet are
+        very welcome: name the model and its firmware version, the menu path of its
+        Smart Queue Management or QoS setting, and the result before and after.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How should networkquality behave, or what should the guide say?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

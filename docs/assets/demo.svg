@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="946" viewBox="0 0 680 946" role="img" aria-label="networkquality in a terminal. The first run grades the connection D: +398 ms of lag while uploading and +74 ms while downloading. The delay builds up in the modem or router, not in the Wi-Fi. To fix it, turn on Smart Queue Management (SQM) on the router with upload 17.2 Mbit/s and download 80.6 Mbit/s. After turning on SQM at those speeds, the same command again: Bufferbloat A, +22 ms while uploading and +9 ms while downloading. Before: D (+398 ms). Now: A (+22 ms). Fixed!">
+  <!-- The output is what networkquality prints for the README's example, one
+       line per <text> element, 14.5 px apart: report::tests checks it. -->
+  <style>
+    .out { font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', 'Liberation Mono', monospace; font-size: 12.5px; fill: #e6edf3; }
+    .m { fill: #8b949e; }
+    .p { fill: #7d8590; }
+    .c { fill: #f0b072; font-weight: 600; }
+    .cursor { animation: blink 1.2s steps(1, end) infinite; }
+    @keyframes blink { 50% { fill-opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  </style>
+  <defs>
+    <clipPath id="window"><rect width="680" height="946" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#window)">
+    <rect width="680" height="946" fill="#0d1117"/>
+    <rect width="680" height="44" fill="#161b22"/>
+    <!-- Tab -->
+    <path d="M16 44V18a8 8 0 0 1 8-8h160a8 8 0 0 1 8 8v26z" fill="#0d1117"/>
+    <rect x="30" y="20" width="16" height="16" rx="3" fill="#30363d"/>
+    <path d="M34 25l3.5 3-3.5 3M39 31h3.5" fill="none" stroke="#e6edf3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="56" y="33" fill="#e6edf3" font-family="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13">Terminal</text>
+    <path d="M162 24l8 8M170 24l-8 8M210 28h12M216 22v12" stroke="#8b949e" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Window buttons -->
+    <g stroke="#8b949e" stroke-width="1.2" fill="none">
+      <path d="M548 22h12"/>
+      <rect x="598" y="16" width="11" height="11" rx="1"/>
+      <path d="M646 16l11 11M657 16l-11 11"/>
+    </g>
+    <rect y="43.5" width="680" height="1" fill="#30363d"/>
+    <!-- The line that says the fix worked, selected as if to copy it -->
+    <rect x="14" y="800.75" width="652" height="14.5" rx="2" fill="#388bfd" fill-opacity=".3"/>
+    <g class="out">
+      <text x="22" y="72" xml:space="preserve"><tspan class="m"># Test the connection, and find out why it lags when it is busy.</tspan></text>
+      <text x="22" y="86.5" xml:space="preserve"><tspan class="p">&gt;</tspan> <tspan class="c">networkquality</tspan></text>
+      <text x="22" y="101" xml:space="preserve">==== SUMMARY ====</text>
+      <text x="22" y="115.5" xml:space="preserve">Uplink capacity: 19.214 Mbps</text>
+      <text x="22" y="130" xml:space="preserve">Downlink capacity: 94.870 Mbps</text>
+      <text x="22" y="144.5" xml:space="preserve">Uplink Responsiveness: Low (413.793 milliseconds | 145 RPM)</text>
+      <text x="22" y="159" xml:space="preserve">Downlink Responsiveness: Medium (88.235 milliseconds | 680 RPM)</text>
+      <text x="22" y="173.5" xml:space="preserve">Idle Latency: 20.000 milliseconds | 3000 RPM</text>
+      <text x="22" y="202.5" xml:space="preserve">==== DIAGNOSIS ====</text>
+      <text x="22" y="217" xml:space="preserve">Bufferbloat: D  (+398 ms while uploading, +74 ms while downloading)</text>
+      <text x="22" y="246" xml:space="preserve">Your connection is fast, but it gets very laggy when it is busy.</text>
+      <text x="22" y="260.5" xml:space="preserve">While something uploads (a photo backup, a cloud sync, sending a large file),</text>
+      <text x="22" y="275" xml:space="preserve">everything else waits about 0.4 seconds longer: video calls freeze, games lag</text>
+      <text x="22" y="289.5" xml:space="preserve">and pages load slowly. Downloads add about 74 milliseconds.</text>
+      <text x="22" y="318.5" xml:space="preserve">The delay builds up in your modem or router (or at your internet provider), not</text>
+      <text x="22" y="333" xml:space="preserve">in your Wi-Fi.</text>
+      <text x="22" y="362" xml:space="preserve">How to fix it:</text>
+      <text x="22" y="376.5" xml:space="preserve">  1. Turn on Smart Queue Management (SQM) on your router and set the speeds</text>
+      <text x="22" y="391" xml:space="preserve">     below. It may be called SQM, Smart Queue, QoS with fq_codel or CAKE, or</text>
+      <text x="22" y="405.5" xml:space="preserve">     Anti-Bufferbloat.</text>
+      <text x="22" y="420" xml:space="preserve">       upload     17.2 Mbit/s   (90% of the measured 19.2)</text>
+      <text x="22" y="434.5" xml:space="preserve">       download   80.6 Mbit/s   (85% of the measured 94.8)</text>
+      <text x="22" y="449" xml:space="preserve">  2. If your router has no such setting (most modems from internet providers do</text>
+      <text x="22" y="463.5" xml:space="preserve">     not), put a router that has one between the modem and your devices.</text>
+      <text x="22" y="478" xml:space="preserve">     OpenWrt-based routers (such as GL.iNet), eero, UniFi and MikroTik have it.</text>
+      <text x="22" y="492.5" xml:space="preserve">  3. Until then, limit uploads where they start: cap the upload speed of</text>
+      <text x="22" y="507" xml:space="preserve">     OneDrive, Google Drive, iCloud or Dropbox, and schedule backups for the</text>
+      <text x="22" y="521.5" xml:space="preserve">     night.</text>
+      <text x="22" y="550.5" xml:space="preserve">After a change, run networkquality again to see the difference.</text>
+      <text x="22" y="565" xml:space="preserve">More help:</text>
+      <text x="22" y="579.5" xml:space="preserve">  https://github.com/metinata/networkquality/blob/main/docs/fix.md#sqm</text>
+      <text x="22" y="608.5" xml:space="preserve">ISP: EXAMPLE-NET (AS64500) | Server: Apple (Frankfurt) | Wi-Fi 5 GHz, -56 dBm</text>
+      <text x="22" y="623" xml:space="preserve">Data used: 150 MB</text>
+      <text x="22" y="652" xml:space="preserve"><tspan class="m"># After turning on SQM at those speeds, run it again.</tspan></text>
+      <text x="22" y="666.5" xml:space="preserve"><tspan class="p">&gt;</tspan> <tspan class="c">networkquality</tspan></text>
+      <text x="22" y="681" xml:space="preserve">==== SUMMARY ====</text>
+      <text x="22" y="695.5" xml:space="preserve">Uplink capacity: 16.908 Mbps</text>
+      <text x="22" y="710" xml:space="preserve">Downlink capacity: 79.412 Mbps</text>
+      <text x="22" y="724.5" xml:space="preserve">Uplink Responsiveness: High (42.493 milliseconds | 1412 RPM)</text>
+      <text x="22" y="739" xml:space="preserve">Downlink Responsiveness: High (30.303 milliseconds | 1980 RPM)</text>
+      <text x="22" y="753.5" xml:space="preserve">Idle Latency: 20.000 milliseconds | 3000 RPM</text>
+      <text x="22" y="782.5" xml:space="preserve">==== DIAGNOSIS ====</text>
+      <text x="22" y="797" xml:space="preserve">Bufferbloat: A  (+22 ms while uploading, +9 ms while downloading)</text>
+      <text x="22" y="811.5" xml:space="preserve">Before (2026-12-11 21:04): D (+398 ms). Now: A (+22 ms). Fixed!</text>
+      <text x="22" y="840.5" xml:space="preserve">Your connection stays responsive when it is busy.</text>
+      <text x="22" y="855" xml:space="preserve">Even with the line full, everything else waits only about 22 milliseconds</text>
+      <text x="22" y="869.5" xml:space="preserve">longer. Video calls and games will not lag because of other traffic.</text>
+      <text x="22" y="898.5" xml:space="preserve">ISP: EXAMPLE-NET (AS64500) | Server: Apple (Frankfurt) | Wi-Fi 5 GHz, -56 dBm</text>
+      <text x="22" y="913" xml:space="preserve">Data used: 122 MB</text>
+      <text x="22" y="927.5" xml:space="preserve"><tspan class="p">&gt;</tspan> <tspan class="cursor">█</tspan></text>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="679" height="945" rx="11.5" fill="none" stroke="#30363d"/>
+</svg>

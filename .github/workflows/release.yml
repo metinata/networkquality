@@ -1,0 +1,289 @@
+name: Release
+
+# A tag such as v0.1.0 tests, builds and publishes a release. Started by hand,
+# the workflow builds and checks the archives without publishing anything.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+# Jobs widen these only where they need to.
+permissions:
+  contents: read
+
+# Never run two releases of the same tag at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  notices:
+    name: Version and licenses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+
+      - name: Check that the tag matches Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["packages"][0]["version"])')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      - run: python3 .github/scripts/third-party-notices.py notices
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: notices/
+          if-no-files-found: error
+
+  windows:
+    name: Build ${{ matrix.target }}
+    needs: notices
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # check out the code
+      id-token: write # sign the provenance attestation (Sigstore)
+      attestations: write # store the attestation in this repository
+    strategy:
+      matrix:
+        target: [x86_64-pc-windows-msvc, aarch64-pc-windows-msvc]
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --target $env:TARGET --no-self-update && rustup default stable
+
+      # The tag may be pushed together with the commit, before CI has run on it.
+      # The ARM64 build cannot run on this x64 runner, so x64 tests both.
+      - name: Test
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked --target $env:TARGET
+
+      # A program that needs no Visual C++ runtime and, where this runner can
+      # run it, a short test against its own server, as a user would run it.
+      - name: Check the program
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "target/$env:TARGET/release/networkquality.exe").Path
+          $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe))
+          if ($text -match '(?i)vcruntime') { throw "$exe needs vcruntime140.dll" }
+          if ($env:TARGET -ne 'x86_64-pc-windows-msvc') { return }
+          & $exe --version
+          $server = Start-Process -FilePath $exe -ArgumentList '-S', '4043' -PassThru -NoNewWindow
+          try {
+            foreach ($i in 1..100) {
+              if ($server.HasExited) { throw 'The test server stopped; is port 4043 in use?' }
+              try { [Net.Sockets.TcpClient]::new('127.0.0.1', 4043).Dispose(); break }
+              catch { Start-Sleep -Milliseconds 200 }
+            }
+            $result = & $exe -k -C https://127.0.0.1:4043/.well-known/nq -M 5 --no-history -c | ConvertFrom-Json
+            if (-not ($result.dl_throughput -gt 0 -and $result.ul_throughput -gt 0)) { throw "No throughput: $result" }
+            if ($server.HasExited) { throw 'The test server stopped during the test.' }
+            "download $($result.dl_throughput) upload $($result.ul_throughput)"
+          } finally {
+            if (-not $server.HasExited) { Stop-Process -Id $server.Id -Force }
+          }
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: notices
+
+      - name: Package
+        shell: pwsh
+        run: |
+          # No version in the name, so that releases/latest/download/<name> always
+          # gets the newest one (install.ps1 relies on that).
+          $name = "networkquality-$env:TARGET"
+          $staging = New-Item -ItemType Directory -Path "dist/$name"
+          Copy-Item -Destination $staging -Path `
+            "target/$env:TARGET/release/networkquality.exe", `
+            README.md, LICENSE, CHANGELOG.md, `
+            notices/THIRD-PARTY-NOTICES.md, notices/RUST-LIBRARY-NOTICES.html
+          Compress-Archive -Path "$staging/*" -DestinationPath "dist/$name.zip"
+          $hash = (Get-FileHash "dist/$name.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name.zip`n" | Out-File -FilePath "dist/$name.zip.sha256" -Encoding ascii -NoNewline
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: dist/*.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.target }}
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error
+
+  linux:
+    name: Build ${{ matrix.target }}
+    needs: notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # check out the code
+      id-token: write # sign the provenance attestation (Sigstore)
+      attestations: write # store the attestation in this repository
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            packages: musl-tools
+            runner: ""
+          # Cross-compiled; qemu runs the result for the checks.
+          - target: aarch64-unknown-linux-musl
+            packages: gcc-aarch64-linux-gnu qemu-user
+            runner: qemu-aarch64
+    env:
+      TARGET: ${{ matrix.target }}
+      CC_aarch64_unknown_linux_musl: aarch64-linux-gnu-gcc
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the C toolchain
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          sudo apt-get update
+          # Word splitting is wanted: PACKAGES lists several packages.
+          # shellcheck disable=SC2086
+          sudo apt-get install -y $PACKAGES
+
+      - run: rustup toolchain install stable --profile minimal --target "$TARGET" --no-self-update && rustup default stable
+
+      # The tag may be pushed together with the commit, before CI has run on it.
+      - name: Test
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: cargo test --locked --target "$TARGET"
+
+      - name: Build
+        run: cargo build --release --locked --target "$TARGET"
+
+      # A static program that runs a short test against its own server, as a
+      # user would run it.
+      - name: Check the program
+        env:
+          RUNNER: ${{ matrix.runner }}
+        run: |
+          exe="target/$TARGET/release/networkquality"
+          file "$exe"
+          file "$exe" | grep -E -q 'statically linked|static-pie linked'
+          $RUNNER "$exe" --version
+          $RUNNER "$exe" -S 4043 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for _ in $(seq 100); do
+            if (exec 3<>/dev/tcp/127.0.0.1/4043) 2>/dev/null; then break; fi
+            if ! kill -0 "$server" 2>/dev/null; then
+              echo "::error::The test server stopped; is port 4043 in use?"
+              exit 1
+            fi
+            sleep 0.2
+          done
+          $RUNNER "$exe" -k -C https://127.0.0.1:4043/.well-known/nq -M 5 --no-history -c > result.json
+          # The server must have lived through the test.
+          kill -0 "$server"
+          python3 - <<'PY'
+          import json
+
+          result = json.load(open("result.json"))
+          assert result["dl_throughput"] > 0 and result["ul_throughput"] > 0, result
+          print("download", result["dl_throughput"], "upload", result["ul_throughput"])
+          PY
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: notices
+
+      - name: Package
+        run: |
+          # No version in the name, so that releases/latest/download/<name> always
+          # gets the newest one (install.sh relies on that). The files sit at the
+          # top of the archive, as in the Windows zip.
+          name="networkquality-$TARGET"
+          files=(networkquality README.md LICENSE CHANGELOG.md THIRD-PARTY-NOTICES.md RUST-LIBRARY-NOTICES.html)
+          mkdir -p dist "staging/$name"
+          cp "target/$TARGET/release/networkquality" README.md LICENSE CHANGELOG.md \
+            notices/THIRD-PARTY-NOTICES.md notices/RUST-LIBRARY-NOTICES.html "staging/$name/"
+          tar -czf "dist/$name.tar.gz" --owner=0 --group=0 -C "staging/$name" "${files[@]}"
+          (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        if: github.ref_type == 'tag'
+        with:
+          subject-path: dist/*.tar.gz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [windows, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub release and upload its assets
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          # The archives and checksums; the notices are inside the archives.
+          pattern: build-*
+          path: dist
+          merge-multiple: true
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Print the section of this version, up to the next section or the link definitions.
+          awk -v heading="## [$version]" '
+            /^## \[/ { if (found) exit; if (index($0, heading) == 1) { found = 1; next } }
+            found && /^\[[^]]*\]: / { exit }
+            found
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no notes for $version"
+            exit 1
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* install.ps1 install.sh \
+            --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${flags[@]}"

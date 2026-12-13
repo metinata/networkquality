@@ -1,0 +1,72 @@
+name: Bug report
+description: Something does not work, a result looks wrong, or the advice did not help.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! To report a security vulnerability,
+        follow [SECURITY.md](https://github.com/metinata/networkquality/blob/main/SECURITY.md) instead.
+
+        The output names your internet provider, the test server, your network adapter,
+        and your router's make, model and local address. Remove anything you prefer to
+        keep private. It contains no MAC address and not your public IP address.
+
+  - type: input
+    id: version
+    attributes:
+      label: networkquality version
+      description: The output of `networkquality --version`.
+      placeholder: networkquality 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: The Windows version (Settings → System → About), or the Linux distribution and the output of `uname -r`.
+      placeholder: Windows 11 24H2, x64
+    validations:
+      required: true
+
+  - type: input
+    id: connection
+    attributes:
+      label: Connection
+      description: How this computer connects, your router, and your internet line if you know it.
+      placeholder: Wi-Fi to a FRITZ!Box 7590; VDSL, 100 Mbit/s down, 40 up
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      placeholder: networkquality -v
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected, for example a result from another speed or bufferbloat test.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead, with any error message and the exit code (`$LASTEXITCODE` in PowerShell, `$?` in a Linux shell). If you followed the advice, what you changed.
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The output of the same command with `-v`.
+      render: text

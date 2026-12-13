@@ -1,0 +1,62 @@
+name: Compare with Apple
+
+# Runs networkquality and Apple's networkQuality one after the other on a
+# macOS runner, against Apple's servers, and compares the results. Started by
+# hand only, so that Apple's servers see a test only when someone needs it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  compare:
+    name: networkquality vs. networkQuality
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --release --locked
+      - name: Apple's networkQuality (sequential)
+        run: /usr/bin/networkQuality -s -c > apple.json && cat apple.json
+      - name: networkquality
+        run: target/release/networkquality --no-history -v -c ours.json
+      - name: Compare
+        run: |
+          python3 - <<'PY'
+          import json
+
+          apple = json.load(open("apple.json"))
+          ours = json.load(open("ours.json"))
+          print(f"{'':24}{'Apple':>14}{'networkquality':>16}")
+          ok = True
+          for key, tolerance in [
+              ("dl_throughput", 0.5),
+              ("ul_throughput", 0.5),
+              ("base_rtt", 1.0),
+              ("dl_responsiveness", 1.0),
+              ("ul_responsiveness", 1.0),
+          ]:
+              a, o = apple.get(key), ours.get(key)
+              print(f"{key:24}{a!s:>14}{o!s:>16}")
+              # A key that is missing or zero on either side is a failure: a
+              # result cannot be compared, and both tools should report it.
+              empty = [name for name, v in (("Apple", a), ("networkquality", o)) if not v]
+              if empty:
+                  ok = False
+                  print(f"  {key}: no value (missing or zero) from {' and '.join(empty)}")
+                  continue
+              # Runs one after the other on a shared network: only a large
+              # gap points to a problem.
+              if abs(o - a) / a > tolerance:
+                  ok = False
+                  print(f"  {key} differs by more than {tolerance:.0%}")
+          raise SystemExit(0 if ok else 1)
+          PY

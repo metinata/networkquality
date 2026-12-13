@@ -1,0 +1,34 @@
+---
+source: src/report/mod.rs
+expression: "diagnosis(&m, &d, &a, None)"
+---
+==== DIAGNOSIS ====
+Bufferbloat: D  (+398 ms while uploading, +74 ms while downloading)
+
+Your connection is fast, but it gets very laggy when it is busy.
+While something uploads (a photo backup, a cloud sync, sending a large file),
+everything else waits about 0.4 seconds longer: video calls freeze, games lag
+and pages load slowly. Downloads add about 74 milliseconds.
+
+The delay builds up in your modem or router (or at your internet provider), not
+in your Wi-Fi.
+
+How to fix it:
+  1. Turn on Smart Queue Management (SQM) on your router and set the speeds
+     below. It may be called SQM, Smart Queue, QoS with fq_codel or CAKE, or
+     Anti-Bufferbloat.
+       upload     17.2 Mbit/s   (90% of the measured 19.2)
+       download   80.6 Mbit/s   (85% of the measured 94.8)
+  2. If your router has no such setting (most modems from internet providers do
+     not), put a router that has one between the modem and your devices.
+     OpenWrt-based routers (such as GL.iNet), eero, UniFi and MikroTik have it.
+  3. Until then, limit uploads where they start: cap the upload speed of
+     OneDrive, Google Drive, iCloud or Dropbox, and schedule backups for the
+     night.
+
+After a change, run networkquality again to see the difference.
+More help:
+  https://github.com/metinata/networkquality/blob/main/docs/fix.md#sqm
+
+ISP: EXAMPLE-NET (AS64500) | Server: Apple (Frankfurt) | Wi-Fi 5 GHz, -56 dBm
+Data used: 150 MB

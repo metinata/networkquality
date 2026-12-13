@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="410" height="72" viewBox="0 0 410 72" role="img" aria-label="Install with winget: winget install networkquality">
+  <rect x="0.5" y="0.5" width="409" height="71" rx="14" fill="#0d1117" stroke="#30363d"/>
+  <!-- A package, centered on y = 36 like the two lines of text and the arrow -->
+  <rect x="16" y="16" width="40" height="40" rx="9" fill="#161b22" stroke="#30363d"/>
+  <g fill="none" stroke="#f0b072" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M36 25l10 5.5-10 5.5-10-5.5z" fill="#f0b072" fill-opacity=".18"/>
+    <path d="M26 30.5v11L36 47V36M46 30.5v11L36 47"/>
+  </g>
+  <text x="72" y="30.8" fill="#8b949e" font-family="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.4">INSTALL WITH WINGET</text>
+  <text x="72" y="49" font-family="'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace" font-size="17"><tspan fill="#79c0ff">winget</tspan> <tspan fill="#e6edf3">install</tspan> <tspan fill="#f0b072" font-weight="600">networkquality</tspan></text>
+  <path d="M384 30l6 6-6 6" fill="none" stroke="#6e7681" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

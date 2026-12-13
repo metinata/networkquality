@@ -1,0 +1,5 @@
+# Link the C runtime statically, so that networkquality.exe also runs on
+# machines without the Visual C++ Redistributable. Setting RUSTFLAGS replaces
+# this, and a test then fails.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
