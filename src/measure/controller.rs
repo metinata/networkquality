@@ -218,7 +218,7 @@ impl Track {
         let ma = if n >= p.mad {
             let b: u64 = self.bytes[n - p.mad..].iter().sum();
             let s: f64 = self.secs[n - p.mad..].iter().sum();
-            (s > 0.0).then(|| b as f64 / s)
+            (s > 0.0).then_some(b as f64 / s)
         } else {
             None
         };
