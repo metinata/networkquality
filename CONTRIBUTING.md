@@ -159,6 +159,22 @@ attestations, the install scripts, and the changelog section as its notes. The
 install scripts download from the latest release, so keep the archive names
 they expect (`networkquality-<target>.zip` and `.tar.gz`) stable.
 
+4. Once the release is published, update the winget package. This opens a pull
+   request at [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs)
+   with [wingetcreate](https://github.com/microsoft/winget-create)
+   (`winget install wingetcreate`), which asks you to sign in to GitHub:
+
+   ```powershell
+   $v = 'X.Y.Z'
+   $base = "https://github.com/metinata/networkquality/releases/download/v$v"
+   wingetcreate update metinata.networkquality --version $v --submit --urls `
+     "$base/networkquality-x86_64-pc-windows-msvc.zip|x64" `
+     "$base/networkquality-aarch64-pc-windows-msvc.zip|arm64"
+   ```
+
+The winget package is updated by hand on purpose: automating it would mean
+storing a token that can write to the repository in its secrets.
+
 To rehearse a release, start the Release workflow by hand on the Actions tab:
 it builds and checks the archives and keeps them as workflow artifacts, but
 publishes nothing.

@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://github.com/metinata/networkquality/actions/workflows/ci.yml"><img src="https://github.com/metinata/networkquality/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/metinata/networkquality/releases/latest"><img src="https://img.shields.io/github/v/release/metinata/networkquality" alt="Latest release"></a>
+  <a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/metinata/networkquality"><img src="https://img.shields.io/winget/v/metinata.networkquality?label=winget" alt="winget"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6" alt="Windows and Linux">
 </p>
@@ -88,6 +89,10 @@ Data used: 122 MB
 
 </details>
 
+<p align="center">
+  <a href="#installation"><img src="docs/assets/winget.svg" width="410" alt="Install with winget: winget install networkquality"></a>
+</p>
+
 ## Why
 
 A speed test tells you how much data your line can carry. It does not tell
@@ -124,25 +129,33 @@ you through the fix.
 
 ## Installation
 
-**Windows** 10 or 11, x64 or ARM64, in PowerShell:
+**Windows** 10 or 11, x64 or ARM64, with
+[winget](https://learn.microsoft.com/windows/package-manager/winget/), the
+package manager built into Windows 11 and recent versions of Windows 10:
+
+```powershell
+winget install networkquality
+```
+
+Or with the [install script](install.ps1), in PowerShell:
 
 ```powershell
 irm https://github.com/metinata/networkquality/releases/latest/download/install.ps1 | iex
 ```
 
-A winget package is on the way.
-
-**Linux**, x86_64 or ARM64, any distribution:
+**Linux**, x86_64 or ARM64, any distribution, with the
+[install script](install.sh):
 
 ```sh
 curl -fsSL https://github.com/metinata/networkquality/releases/latest/download/install.sh | sh
 ```
 
 The install scripts download the latest release for your machine, check its
-SHA-256 checksum, and install `networkquality` for your user, without
-administrator rights: on Windows in `%LOCALAPPDATA%\Programs\networkquality`,
-which they add to your `PATH`, and on Linux in `~/.local/bin` (in
-`/usr/local/bin` when run as root). To update, run them again.
+SHA-256 checksum, and install `networkquality` for your user: on Windows in
+`%LOCALAPPDATA%\Programs\networkquality`, which they add to your `PATH`, and on
+Linux in `~/.local/bin` (in `/usr/local/bin` when run as root). None of these
+ways needs administrator rights. To update, run `winget upgrade networkquality`,
+or the install script again.
 
 The checksum comes from the same release, so it guards against a damaged
 download; for the release itself, the scripts trust GitHub. To check that a
@@ -185,9 +198,18 @@ Redistributable. To link the C runtime statically instead, set
 
 #### Uninstall
 
-Delete the program: `%LOCALAPPDATA%\Programs\networkquality` on Windows (and
-its entry in your `PATH`), `~/.local/bin/networkquality` on Linux. The
-before/after history is stored where the Privacy section below says.
+With winget:
+
+```powershell
+winget uninstall networkquality
+```
+
+If you used an install script, delete the program:
+`%LOCALAPPDATA%\Programs\networkquality` on Windows (and its entry in your
+`PATH`), `~/.local/bin/networkquality` on Linux.
+
+Either way, the before/after history stays. It is stored where the Privacy
+section below says.
 
 </details>
 
